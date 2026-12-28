@@ -1,0 +1,15 @@
+# Secrets / env
+.env
+*.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+
+# Node (برای آینده)
+node_modules/
+dist/
