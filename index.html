@@ -718,7 +718,8 @@ function doPromotion(empId,toJobId,reqId){
   if(reqId){const rq=DB_DATA.requests.find(q=>q.id===reqId); if(rq)rq.status='approved';}
   saveDB(); confetti();
   const next=DB_DATA.rules.find(r=>r.from===toJobId);
-  openModal('<div style="text-align:center;padding:10px"><div style="font-size:52px">🎉</div>'+h2+'تبریک! حکم ارتقا صادر شد</h2><p style="color:var(--muted);margin:10px 0">'+emp.name+' به «'+nj.title+'» ارتقا یافت.</p>'+
+  openModal('<div style="text-align:center;padding:10px"><div style="font-size:52px">🎉</div>'+
+    '<h2>تبریک! حکم ارتقا صادر شد</h2><p style="color:var(--muted);margin:10px 0">'+emp.name+' به «'+nj.title+'» ارتقا یافت.</p>'+
     '<div class="chips" style="justify-content:center;margin-bottom:16px"><span class="chip teal">'+gradeById(nj.gradeId).title+'</span>'+
     '<span class="chip green">ضریب '+fa(gradeById(nj.gradeId).factor.toFixed(2))+'</span>'+
     '<span class="chip">'+money(salaryOf(toJobId))+'</span></div>'+
