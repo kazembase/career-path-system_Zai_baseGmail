@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سامانه مسیر پیشرفت شغلی | Career Path</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#0e7490; --primary-2:#0ea5a4; --dark:#0f172a; --bg:#eef2f7;
+  --card:#ffffff; --ok:#10b981; --warn:#f59e0b; --lock:#94a3b8; --danger:#e11d48;
+  --line:#e2e8f0; --text:#1e293b; --muted:#64748b;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+body{font-family:'Vazirmatn',Tahoma,sans-serif; background:var(--bg); color:var(--text); line-height:1.9}
+.container{max-width:1150px; margin:0 auto; padding:20px}
+/* ---------- Header ---------- */
+header{background:linear-gradient(120deg,#0f172a,#134e4a); color:#fff; position:sticky; top:0; z-index:50; box-shadow:0 4px 18px rgba(15,23,42,.25)}
+.hwrap{max-width:1150px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; gap:18px; flex-wrap:wrap}
+.logo{display:flex; align-items:center; gap:10px; font-weight:800; font-size:17px}
+.logo .mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--primary-2),var(--primary));display:grid;place-items:center;font-size:20px}
+.beta{font-size:11px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); padding:2px 10px; border-radius:99px; color:#cbd5e1}
+nav{display:flex; gap:6px; flex-wrap:wrap}
+.nav-btn{background:transparent; color:#cbd5e1; border:none; padding:8px 14px; border-radius:10px; cursor:pointer; font-family:inherit; font-size:14px; transition:.2s}
+.nav-btn:hover{background:rgba(255,255,255,.1); color:#fff}
+.nav-btn.active{background:var(--primary-2); color:#fff; font-weight:700}
+.user-chip{margin-inline-start:auto; display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); padding:5px 12px 5px 6px; border-radius:99px; cursor:pointer; transition:.2s}
+.user-chip:hover{background:rgba(255,255,255,.16)}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#14b8a6,#0e7490);display:grid;place-items:center;font-weight:800;font-size:13px}
+.user-chip small{display:block; color:#94a3b8; font-size:11px}
+/* ---------- Views & Cards ---------- */
+.view{display:none}
+.view.active{display:block; animation:fadein .3s}
+@keyframes fadein{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+.card{background:var(--card); border-radius:16px; padding:20px; box-shadow:0 2px 10px rgba(15,23,42,.06); margin-bottom:16px}
+.hero{background:linear-gradient(135deg,#fff 55%,#ecfeff); border:1px solid #cffafe}
+.hero-top{display:flex; gap:20px; align-items:center; flex-wrap:wrap}
+.avatar-lg{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,#14b8a6,#0e7490);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800;flex-shrink:0}
+.hero h1{font-size:22px}
+.hero .sub{color:var(--muted); font-size:13px}
+.chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+.chip{background:#f1f5f9; border:1px solid var(--line); color:#334155; font-size:12px; padding:3px 12px; border-radius:99px}
+.chip.teal{background:#ecfeff; border-color:#a5f3fc; color:#0e7490}
+.chip.green{background:#ecfdf5; border-color:#a7f3d0; color:#047857}
+.chip.amber{background:#fffbeb; border-color:#fde68a; color:#92400e}
+.chip.rose{background:#fff1f2; border-color:#fecdd3; color:#9f1239}
+.chip.gray{background:#f8fafc; color:var(--muted)}
+.ring{--p:0; width:118px; height:118px; border-radius:50%; background:conic-gradient(var(--primary-2) calc(var(--p)*1%), #e5e9f0 0); display:grid; place-items:center; position:relative; flex-shrink:0}
+.ring::before{content:''; position:absolute; inset:11px; background:#fff; border-radius:50%}
+.ring span{position:relative; font-weight:800; font-size:22px; color:var(--dark)}
+.ring.full{background:conic-gradient(var(--ok) calc(var(--p)*1%), #e5e9f0 0)}
+.ring small{position:absolute; bottom:-24px; right:0; left:0; text-align:center; color:var(--muted); font-size:12px; white-space:nowrap}
+.stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-top:16px}
+.stat{background:#f8fafc; border:1px solid var(--line); border-radius:14px; padding:14px}
+.stat b{font-size:18px; color:var(--dark); display:block}
+.stat span{font-size:12px; color:var(--muted)}
+/* ---------- Checklist ---------- */
+.req-item{display:flex; gap:12px; align-items:flex-start; padding:12px; border:1px solid var(--line); border-radius:12px; margin-bottom:10px; background:#fff}
+.req-item.ok{border-color:#a7f3d0; background:#f0fdf4}
+.req-ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;flex-shrink:0;margin-top:2px}
+.req-item.ok .req-ic{background:var(--ok); color:#fff}
+.req-item.pend .req-ic{background:#fef3c7; color:#92400e}
+.req-item b{font-size:14px}
+.req-item .det{font-size:12px; color:var(--muted)}
+.bar{height:6px; background:#e5e9f0; border-radius:99px; overflow:hidden; margin-top:6px}
+.bar i{display:block; height:100%; background:linear-gradient(90deg,var(--primary),var(--primary-2)); border-radius:99px}
+.step-head{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px}
+.step-head h3{font-size:17px}
+/* ---------- Buttons ---------- */
+.btn{font-family:inherit; cursor:pointer; border:none; border-radius:11px; padding:10px 20px; font-size:14px; font-weight:700; transition:.2s}
+.btn.primary{background:var(--primary); color:#fff}
+.btn.primary:hover{background:#0c5f76}
+.btn.green{background:var(--ok); color:#fff}
+.btn.ghost{background:#fff; border:1px solid var(--line); color:var(--text)}
+.btn.danger{background:#fff; border:1px solid #fecdd3; color:var(--danger)}
+.btn.sm{padding:6px 12px; font-size:12px; border-radius:9px}
+.btn:disabled{opacity:.5; cursor:not-allowed}
+/* ---------- Career Map ---------- */
+.legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-bottom:16px}
+.legend i{display:inline-block; width:12px; height:12px; border-radius:50%; margin-inline-end:5px}
+.ring-title{font-weight:800; color:var(--primary); margin:18px 0 10px; font-size:15px}
+.ring-title:first-child{margin-top:0}
+.map-nodes{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px}
+.node{border:2px solid var(--line); border-radius:14px; padding:14px; cursor:pointer; transition:.2s; background:#fff}
+.node:hover{transform:translateY(-3px); box-shadow:0 8px 20px rgba(15,23,42,.1)}
+.node.done{border-color:#a7f3d0; background:#f0fdf4}
+.node.current{border-color:var(--primary-2); background:#ecfeff; box-shadow:0 0 0 4px rgba(14,165,164,.12)}
+.node.locked{border-style:dashed}
+.node b{display:block; font-size:15px}
+.node .meta{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap}
+/* ---------- Tables ---------- */
+table{width:100%; border-collapse:collapse; font-size:13px}
+th{background:#f1f5f9; color:#334155; text-align:right; padding:10px; border-bottom:2px solid var(--line)}
+td{padding:10px; border-bottom:1px solid var(--line)}
+tr:hover td{background:#f8fafc}
+details.family{border:1px solid var(--line); border-radius:14px; margin-bottom:12px; overflow:hidden; background:#fff}
+details.family summary{cursor:pointer; padding:14px 18px; font-weight:700; background:#f8fafc; display:flex; justify-content:space-between; align-items:center}
+details.family[open] summary{border-bottom:1px solid var(--line)}
+/* ---------- Timeline ---------- */
+.tl{position:relative; padding-right:34px}
+.tl::before{content:''; position:absolute; right:11px; top:10px; bottom:10px; width:3px; background:#dbe3ee; border-radius:2px}
+.tl-item{position:relative; padding:12px 16px; background:#fff; border:1px solid var(--line); border-radius:12px; margin-bottom:12px}
+.tl-item::before{content:''; position:absolute; right:-29px; top:20px; width:12px; height:12px; border-radius:50%; background:#fff; border:3px solid var(--lock)}
+.tl-item.promo::before{background:var(--ok); border-color:var(--ok)}
+.tl-item b{font-size:14px}
+.tl-item .d{font-size:12px; color:var(--muted)}
+/* ---------- Forms ---------- */
+input,select,textarea{font-family:inherit; font-size:13px; border:1px solid #cbd5e1; border-radius:10px; padding:8px 12px; background:#fff; color:var(--text); outline:none}
+input:focus,select:focus{border-color:var(--primary-2); box-shadow:0 0 0 3px rgba(14,165,164,.12)}
+.frow{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px}
+.frow label{font-size:12px; color:var(--muted); min-width:110px}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+/* ---------- Modal / Toast ---------- */
+#modal{position:fixed; inset:0; background:rgba(15,23,42,.55); display:none; place-items:center; z-index:100; padding:16px}
+#modal.show{display:grid}
+.modal-card{background:#fff; border-radius:18px; max-width:680px; width:100%; max-height:85vh; overflow:auto; padding:24px; animation:fadein .25s}
+.modal-x{float:left; background:#f1f5f9; border:none; width:32px; height:32px; border-radius:9px; cursor:pointer; font-size:15px}
+#toasts{position:fixed; bottom:20px; right:20px; z-index:200; display:flex; flex-direction:column; gap:8px}
+.toast{background:var(--dark); color:#fff; padding:11px 18px; border-radius:12px; font-size:13px; box-shadow:0 6px 20px rgba(0,0,0,.25); animation:fadein .25s}
+.toast.ok{border-right:4px solid var(--ok)}
+.toast.err{border-right:4px solid var(--danger)}
+/* ---------- Confetti ---------- */
+.confetti{position:fixed; top:-14px; z-index:300; width:9px; height:14px; border-radius:3px; animation:fall linear forwards; pointer-events:none}
+@keyframes fall{to{transform:translateY(108vh) rotate(680deg); opacity:.7}}
+footer{text-align:center; color:var(--muted); font-size:12px; padding:24px}
+.hint{background:#fffbeb; border:1px solid #fde68a; color:#92400e; font-size:12px; border-radius:10px; padding:8px 14px; margin-top:10px}
+.sec-title{font-size:17px; font-weight:800; margin:22px 0 12px; display:flex; align-items:center; gap:8px}
+.sec-title::before{content:''; width:5px; height:20px; border-radius:99px; background:var(--primary-2)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <div class="logo"><span class="mark">🛢️</span> سامانه مسیر پیشرفت شغلی <span class="beta">نسخه نمایشی</span></div>
+    <nav>
+      <button class="nav-btn active" data-v="dashboard">داشبورد من</button>
+      <button class="nav-btn" data-v="map">نقشه مسیر شغلی</button>
+      <button class="nav-btn" data-v="courses">دوره‌های آموزشی</button>
+      <button class="nav-btn" data-v="library">کتابخانه مشاغل و گریدها</button>
+      <button class="nav-btn" data-v="history">سوابق من</button>
+      <button class="nav-btn" data-v="admin">پنل مدیریت</button>
+    </nav>
+    <div class="user-chip" onclick="openUserModal()" id="userChip"></div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="view active" id="view-dashboard"></section>
+  <section class="view" id="view-map"></section>
+  <section class="view" id="view-courses"></section>
+  <section class="view" id="view-library"></section>
+  <section class="view" id="view-history"></section>
+  <section class="view" id="view-admin"></section>
+</main>
+
+<footer>داده‌های این نسخه کاملاً فرضی است و در مرورگر شما (localStorage) ذخیره می‌شود.</footer>
+
+<div id="modal" onclick="if(event.target===this)closeModal()"><div class="modal-card" id="modalBody"></div></div>
+<div id="toasts"></div>
+
+<script>
+/* =========================================================
+   ۱) بانک اطلاعاتی (در نسخه واقعی، این لایه با REST/SQL جایگزین می‌شود)
+========================================================= */
+const DB_KEY='careerPathDB_v1', USER_KEY='careerPathUser_v1';
+let DB_DATA=null, currentUser=null, adminSel=null;
+
+function uid(){return 'x'+Math.random().toString(36).slice(2,9)}
+function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(DB_DATA))}catch(e){}}
+function loadDB(){
+  try{const s=localStorage.getItem(DB_KEY); if(s){const d=JSON.parse(s); if(d&&d.employees)return d;}}catch(e){}
+  const d=seedData(); DB_DATA=d; saveDB(); return d;
+}
+
+/* ---------- داده‌های اولیه (Seed) — کاملاً فرضی ---------- */
+function seedData(){
+  const now=new Date();
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const ago=m=>{const d=new Date(); d.setMonth(d.getMonth()-m); return iso(d)};
+  const t=iso(now);
+  return {
+    settings:{orgName:'شرکت حفاری نمونه', baseSalary:9500000},
+    grades:[
+      {id:'G1',rank:1,title:'گرید ۱ — عملیاتی مقدماتی',group:'گروه عملیاتی',factor:1.00},
+      {id:'G2',rank:2,title:'گرید ۲ — عملیاتی',group:'گروه عملیاتی',factor:1.15},
+      {id:'G3',rank:3,title:'گرید ۳ — تکنسین',group:'گروه تکنسینی',factor:1.35},
+      {id:'G4',rank:4,title:'گرید ۴ — تکنسین ارشد',group:'گروه تکنسینی',factor:1.55},
+      {id:'G5',rank:5,title:'گرید ۵ — سرپرست',group:'گروه سرپرستی',factor:1.80},
+      {id:'G6',rank:6,title:'گرید ۶ — کارشناس',group:'گروه کارشناسی',factor:1.85},
+      {id:'G7',rank:7,title:'گرید ۷ — کارشناس ارشد',group:'گروه کارشناسی',factor:2.10},
+      {id:'G8',rank:8,title:'گرید ۸ — مدیریتی',group:'گروه مدیریتی',factor:2.40}
+    ],
+    families:[
+      {id:'F1',title:'عملیات حفاری',desc:'راهبری و بهره‌برداری از دستگاه‌ها و عملیات حفاری'},
+      {id:'F2',title:'تعمیرات و نگهداشت',desc:'نگهداشت، تعمیر و اطمینان‌پذیری تجهیزات'},
+      {id:'F3',title:'ایمنی، بهداشت و محیط‌زیست (HSE)',desc:'مدیریت ایمنی عملیات و محیط کار'},
+      {id:'F4',title:'زمین‌شناسی و مخزن',desc:'مطالعات زمین‌شناسی، گمانه‌زنی و ارزیابی مخزن'},
+      {id:'F5',title:'پشتیبانی و ستادی',desc:'منابع انسانی، مالی و خدمات پشتیبانی'}
+    ],
+    jobs:[
+      {id:'J1',familyId:'F1',gradeId:'G1',title:'اپراتور فنی ۱',desc:'اپراتوری دستگاه حفاری در سطح مقدماتی، زیر نظر اپراتور ارشد و طبق دستورالعمل‌ها'},
+      {id:'J2',familyId:'F1',gradeId:'G2',title:'اپراتور فنی ۲',desc:'اپراتوری مستقل دستگاه حفاری، تنظیمات اولیه و پایش پارامترها'},
+      {id:'J3',familyId:'F1',gradeId:'G3',title:'تکنسین حفاری',desc:'عیب‌یابی متوسط، راهبری پارامترهای حفاری و گزارش‌دهی فنی'},
+      {id:'J4',familyId:'F1',gradeId:'G4',title:'تکنسین ارشد حفاری',desc:'رفع اشکالات پیچیده، مربی‌گری اپراتورها و کنترل کیفیت اجرا'},
+      {id:'J5',familyId:'F1',gradeId:'G5',title:'سرپرست عملیات حفاری',desc:'سرپرستی شیفت و تیم عملیاتی، هماهنگی ایمنی و تولید'},
+      {id:'J6',familyId:'F1',gradeId:'G6',title:'کارشناس عملیات حفاری',desc:'طراحی، بهینه‌سازی و تحلیل برنامه‌های حفاری'},
+      {id:'J7',familyId:'F1',gradeId:'G7',title:'کارشناس ارشد حفاری',desc:'راهبری فنی پروژه‌های حفاری و تدوین استانداردهای فنی'},
+      {id:'J8',familyId:'F1',gradeId:'G8',title:'مدیر حفاری',desc:'مدیریت کل عملیات حفاری، بودجه و توسعه راهبردی'},
+      {id:'J10',familyId:'F2',gradeId:'G3',title:'تکنسین مکانیک',desc:'تعمیرات مکانیکی تجهیزات حفاری و دکل'},
+      {id:'J11',familyId:'F2',gradeId:'G4',title:'تکنسین ارشد مکانیک',desc:'عیب‌یابی پیشرفته و راهبری تیم تعمیرات شیفت'},
+      {id:'J12',familyId:'F2',gradeId:'G5',title:'سرپرست تعمیرات',desc:'برنامه‌ریزی نگهداشت و سرپرستی کارگاه تعمیرات'},
+      {id:'J13',familyId:'F2',gradeId:'G6',title:'کارشناس تعمیرات و نگهداشت',desc:'طراحی برنامه PM و تحلیل خرابی‌ها'},
+      {id:'J20',familyId:'F3',gradeId:'G2',title:'افسر ایمنی میدانی',desc:'پایش ایمنی عملیات در سایت حفاری'},
+      {id:'J21',familyId:'F3',gradeId:'G4',title:'افسر ارشد ایمنی',desc:'بررسی ریسک و تدوین دستورالعمل‌های ایمنی'},
+      {id:'J22',familyId:'F3',gradeId:'G6',title:'کارشناس HSE',desc:'مدیریت سیستم HSE-MS و ممیزی‌ها'},
+      {id:'J30',familyId:'F4',gradeId:'G3',title:'تکنسین گمانه‌زنی',desc:'انجام و ثبت عملیات گمانه‌زنی و نمونه‌برداری'},
+      {id:'J31',familyId:'F4',gradeId:'G6',title:'کارشناس زمین‌شناسی',desc:'تفسیر داده‌های زمین‌شناسی و هدایت عملیات'},
+      {id:'J32',familyId:'F4',gradeId:'G7',title:'کارشناس ارشد مخزن',desc:'مدل‌سازی مخزن و برآورد ذخایر'},
+      {id:'J40',familyId:'F5',gradeId:'G6',title:'کارشناس منابع انسانی',desc:'جذب، توسعه و جبران خدمات کارکنان'},
+      {id:'J41',familyId:'F5',gradeId:'G7',title:'کارشناس ارشد منابع انسانی',desc:'طراحی سیستم‌های پرسنلی و توسعه سازمانی'}
+    ],
+    courses:[
+      {id:'C1', title:'حفاری مقدماتی', hours:40, cat:'فنی', desc:'آشنایی با اجزای دکل، ابزار حفاری و رویه‌های پایه'},
+      {id:'C2', title:'حفاری پیشرفته', hours:60, cat:'فنی', desc:'پارامترهای حفاری، سیالات حفاری و مدیریت ریسک عملیاتی'},
+      {id:'C3', title:'عیب‌یابی و رفع اشکال تجهیزات حفاری', hours:32, cat:'فنی', desc:'تشخیص خرابی‌های رایج و رویه‌های تعمیر در سایت'},
+      {id:'C4', title:'ایمنی پایه (HSE)', hours:16, cat:'ایمنی', desc:'PPE، کار پرخطر و رویه‌های اضطراری پایه'},
+      {id:'C5', title:'ایمنی متوسطه عملیات حفاری', hours:24, cat:'ایمنی', desc:'کنترل چاه مقدماتی، مجوز کار و تحلیل ریسک'},
+      {id:'C6', title:'HSE پیشرفته و مدیریت بحران', hours:32, cat:'ایمنی', desc:'مدیریت شرایط اضطراری و رهبری ایمنی در سایت'},
+      {id:'C7', title:'گواهینامه بین‌المللی کنترل چاه (IWCF) سطح ۲', hours:80, cat:'بین‌المللی', desc:'گواهینامه معتبر کنترل چاه — پیش‌نیاز تکنسینی'},
+      {id:'C8', title:'مدیریت تیم عملیاتی', hours:24, cat:'مدیریتی', desc:'هماهنگی تیم، مربی‌گری و ارتباط مؤثر در سایت'},
+      {id:'C9', title:'اصول سرپرستی و رهبری میدانی', hours:24, cat:'مدیریتی', desc:'مهارت‌های سرپرستی شیفت و مدیریت عملکرد تیم'},
+      {id:'C10', title:'طراحی برنامه حفاری (Well Plan)', hours:40, cat:'مهندسی', desc:'طراحی گل، جداره‌بندی و برنامه‌ریزی چاه'},
+      {id:'C11', title:'نرم‌افزارهای مهندسی چاه', hours:30, cat:'مهندسی', desc:'شبیه‌سازی و تحلیل با نرم‌افزارهای مهندسی حفاری'},
+      {id:'C12', title:'مدیریت پروژه', hours:40, cat:'مدیریتی', desc:'زمان‌بندی، هزینه و کنترل پروژه بر مبنای PMBOK'},
+      {id:'C13', title:'تحلیل داده و گزارش‌نویسی حفاری', hours:24, cat:'مهندسی', desc:'تحلیل داده‌های عملیاتی و تدوین گزارش فنی'},
+      {id:'C14', title:'دوره مدیریت ارشد (فشرده)', hours:60, cat:'مدیریتی', desc:'راهبری واحد کسب‌وکار، مالی و استراتژی'},
+      {id:'C15', title:'رهبری سازمانی', hours:32, cat:'مدیریتی', desc:'رهبری تغییر، فرهنگ سازمانی و تصمیم‌گیری'},
+      {id:'CM1', title:'اصول مکانیک تجهیزات حفاری', hours:32, cat:'فنی', desc:'مفاهیم مکانیکی بالابر، گردان و پمپ‌های گل'},
+      {id:'CM2', title:'سیستم‌های هیدرولیک و پنوماتیک', hours:28, cat:'فنی', desc:'شناخت و عیب‌یابی مدارهای هیدرولیک دکل'}
+    ],
+    rules:[
+      {id:'R1',from:'J1',to:'J2',note:'ارتقای درون‌شغلی',reqs:[
+        {type:'seniority',years:2},
+        {type:'courses',courseIds:['C1','C4']},
+        {type:'performance',minAvg:75,lastN:2}]},
+      {id:'R2',from:'J2',to:'J3',note:'ارتقا به تکنسین',reqs:[
+        {type:'seniority',years:3},
+        {type:'courses',courseIds:['C2','C5','C7']},
+        {type:'performance',minAvg:80,lastN:2},
+        {type:'competency'}]},
+      {id:'R3',from:'J3',to:'J4',note:'ارتقا به تکنسین ارشد',reqs:[
+        {type:'seniority',years:3},
+        {type:'courses',courseIds:['C3','C8']},
+        {type:'performance',minAvg:82,lastN:2},
+        {type:'competency'}]},
+      {id:'R4',from:'J4',to:'J5',note:'شاخه سرپرستی',reqs:[
+        {type:'seniority',years:2},
+        {type:'courses',courseIds:['C6','C9']},
+        {type:'performance',minAvg:85,lastN:2},
+        {type:'education',min:'associate'},
+        {type:'competency'}]},
+      {id:'R5',from:'J4',to:'J6',note:'شاخه کارشناسی (فنی)',reqs:[
+        {type:'seniority',years:2},
+        {type:'courses',courseIds:['C10','C11']},
+        {type:'performance',minAvg:85,lastN:2},
+        {type:'education',min:'bachelor'},
+        {type:'competency'}]},
+      {id:'R6',from:'J6',to:'J7',note:'ارتقا به کارشناس ارشد',reqs:[
+        {type:'seniority',years:3},
+        {type:'courses',courseIds:['C12','C13']},
+        {type:'performance',minAvg:85,lastN:2},
+        {type:'competency'}]},
+      {id:'R7',from:'J5',to:'J8',note:'ارتقا به مدیریت',reqs:[
+        {type:'seniority',years:3},
+        {type:'courses',courseIds:['C14','C15']},
+        {type:'performance',minAvg:88,lastN:2},
+        {type:'education',min:'bachelor'},
+        {type:'competency'}]},
+      {id:'R8',from:'J7',to:'J8',note:'ارتقا به مدیریت',reqs:[
+        {type:'seniority',years:2},
+        {type:'courses',courseIds:['C14']},
+        {type:'performance',minAvg:88,lastN:2},
+        {type:'competency'}]},
+      {id:'RM1',from:'J10',to:'J11',note:'ارتقای درون‌شغلی',reqs:[
+        {type:'seniority',years:3},
+        {type:'courses',courseIds:['CM1','CM2']},
+        {type:'performance',minAvg:80,lastN:2}]},
+      {id:'RM2',from:'J11',to:'J12',note:'ارتقا به سرپرستی',reqs:[
+        {type:'seniority',years:2},
+        {type:'courses',courseIds:['C9']},
+        {type:'performance',minAvg:85,lastN:2},
+        {type:'competency'}]}
+    ],
+    employees:[
+      {id:'E1',name:'رضا محمدی',code:'1042',currentJobId:'J1',pastJobs:[],
+       hireDate:ago(20),jobStartDate:ago(20),education:'diploma',competency:false,discipline:true,
+       courses:[{courseId:'C1',date:ago(14)},{courseId:'C4',date:ago(12)}],
+       performance:[{id:uid(),label:'ارزیابی ۱۴۰۳ — نیم‌سال دوم',score:80,date:ago(9)},
+                    {id:uid(),label:'ارزیابی ۱۴۰۴ — نیم‌سال اول',score:84,date:ago(3)}],
+       history:[{date:ago(20),kind:'job',text:'استخدام در سمت «اپراتور فنی ۱» — گرید ۱'}]},
+      {id:'E2',name:'علی کریمی',code:'1013',currentJobId:'J2',pastJobs:['J1'],
+       hireDate:ago(54),jobStartDate:ago(31),education:'associate',competency:true,discipline:true,
+       courses:[{courseId:'C1',date:ago(50)},{courseId:'C4',date:ago(48)},{courseId:'C2',date:ago(36)},
+                {courseId:'C5',date:ago(34)},{courseId:'C7',date:ago(33)}],
+       performance:[{id:uid(),label:'ارزیابی ۱۴۰۲ — نیم‌سال اول',score:82,date:ago(24)},
+                    {id:uid(),label:'ارزیابی ۱۴۰۲ — نیم‌سال دوم',score:85,date:ago(12)},
+                    {id:uid(),label:'ارزیابی ۱۴۰۳ — نیم‌سال اول',score:86,date:ago(6)}],
+       history:[{date:ago(54),kind:'job',text:'استخدام در سمت «اپراتور فنی ۱»'},
+                {date:ago(31),kind:'promo',text:'ارتقا به «اپراتور فنی ۲» — گرید ۲'}]},
+      {id:'E3',name:'سمیرا احمدی',code:'9851',currentJobId:'J4',pastJobs:['J1','J2','J3'],
+       hireDate:ago(96),jobStartDate:ago(38),education:'bachelor',competency:true,discipline:true,
+       courses:[{courseId:'C1',date:ago(90)},{courseId:'C2',date:ago(80)},{courseId:'C3',date:ago(70)},
+                {courseId:'C4',date:ago(88)},{courseId:'C5',date:ago(75)},{courseId:'C7',date:ago(60)},
+                {courseId:'C8',date:ago(55)},{courseId:'C9',date:ago(30)},{courseId:'C10',date:ago(20)}],
+       performance:[{id:uid(),label:'ارزیابی ۱۴۰۲ — نیم‌سال اول',score:86,date:ago(24)},
+                    {id:uid(),label:'ارزیابی ۱۴۰۲ — نیم‌سال دوم',score:88,date:ago(12)},
+                    {id:uid(),label:'ارزیابی ۱۴۰۳ — نیم‌سال اول',score:89,date:ago(6)},
+                    {id:uid(),label:'ارزیابی ۱۴۰۳ — نیم‌سال دوم',score:90,date:ago(2)}],
+       history:[{date:ago(96),kind:'job',text:'استخدام در سمت «اپراتور فنی ۱»'},
+                {date:ago(70),kind:'promo',text:'ارتقا به «اپراتور فنی ۲»'},
+                {date:ago(52),kind:'promo',text:'ارتقا به «تکنسین حفاری»'},
+                {date:ago(38),kind:'promo',text:'ارتقا به «تکنسین ارشد حفاری» — گرید ۴'}]}
+    ],
+    requests:[
+      {id:'RQ1',empId:'E2',from:'J2',to:'J3',date:t,status:'pending'}
+    ]
+  };
+}
+
+/* =========================================================
+   ۲) توابع کمکی
+========================================================= */
+const el=id=>document.getElementById(id);
+const fa=s=>String(s).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+function isoOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function nowISO(){return isoOf(new Date())}
+function parseISO(s){return new Date(s+'T00:00:00')}
+function toJalali(gy,gm,gd){
+  const gdm=[0,31,59,90,120,151,181,212,243,273,304,334];
+  const gy2=(gm>2)?gy+1:gy;
+  let days=355666+365*gy+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)+gd+gdm[gm-1];
+  let jy=-1595+33*Math.floor(days/12053); days%=12053;
+  jy+=4*Math.floor(days/1461); days%=1461;
+  if(days>365){jy+=Math.floor((days-1)/365); days=(days-1)%365;}
+  let jm,jd;
+  if(days<186){jm=1+Math.floor(days/31); jd=1+(days%31);}
+  else{jm=7+Math.floor((days-186)/30); jd=1+((days-186)%30);}
+  return [jy,jm,jd];
+}
+function fmtDate(iso){
+  if(!iso)return '—';
+  const d=parseISO(iso); const [jy,jm,jd]=toJalali(d.getFullYear(),d.getMonth()+1,d.getDate());
+  return fa(jy+'/'+String(jm).padStart(2,'0')+'/'+String(jd).padStart(2,'0'));
+}
+function diffYMD(fromISO){
+  const a=parseISO(fromISO), b=new Date();
+  let y=b.getFullYear()-a.getFullYear(), m=b.getMonth()-a.getMonth(), d=b.getDate()-a.getDate();
+  if(d<0){m--; d+=30;} if(m<0){y--; m+=12;}
+  return {y,m,d};
+}
+function fmtDur(o){
+  const p=[]; if(o.y)p.push(fa(o.y)+' سال'); if(o.m)p.push(fa(o.m)+' ماه');
+  return p.length?p.join(' و '):'کمتر از یک ماه';
+}
+const jobById=id=>DB_DATA.jobs.find(j=>j.id===id);
+const gradeById=id=>DB_DATA.grades.find(g=>g.id===id);
+const famById=id=>DB_DATA.families.find(f=>f.id===id);
+const courseById=id=>DB_DATA.courses.find(c=>c.id===id);
+const cname=id=>courseById(id)?courseById(id).title:id;
+const curEmp=()=>DB_DATA.employees.find(e=>e.id===currentUser)||DB_DATA.employees[0];
+const money=n=>n.toLocaleString('fa-IR')+' تومان';
+function salaryOf(jobId){return Math.round(DB_DATA.settings.baseSalary*gradeById(jobById(jobId).gradeId).factor)}
+function initials(name){return name.split(' ').slice(0,2).map(w=>w[0]).join('')}
+
+/* =========================================================
+   ۳) موتور ارزیابی شرایط ارتقا
+========================================================= */
+function evalRule(emp,rule){
+  const items=[];
+  rule.reqs.forEach(r=>{
+    if(r.type==='seniority'){
+      const d=diffYMD(emp.jobStartDate), haveM=d.y*12+d.m, needM=r.years*12, ok=haveM>=needM;
+      items.push({ok,progress:Math.min(1,haveM/needM),
+        label:'حداقل '+fa(r.years)+' سال سابقه در شغل فعلی',
+        detail:'سابقه فعلی: '+fmtDur(d)+(ok?'':' — باقی‌مانده: '+fmtDur({y:Math.floor((needM-haveM)/12),m:(needM-haveM)%12})),
+        action:ok?'برقرار است':'ادامه کار در شغل فعلی تا تکمیل سابقه'});
+    }else if(r.type==='courses'){
+      const miss=r.courseIds.filter(c=>!emp.courses.some(x=>x.courseId===c));
+      const doneN=r.courseIds.length-miss.length, ok=miss.length===0;
+      items.push({ok,progress:doneN/r.courseIds.length,
+        label:'گذراندن '+fa(r.courseIds.length)+' دوره آموزشی الزامی',
+        detail:ok?'همه دوره‌ها گذرانده شده‌اند':'باقی‌مانده: '+miss.map(cname).join('، '),
+        action:ok?'برقرار است':'ثبت تکمیل دوره‌ها از بخش «دوره‌های آموزشی»'});
+    }else if(r.type==='performance'){
+      const last=emp.performance.slice(-r.lastN), have=last.length;
+      const avg=have?last.reduce((a,b)=>a+b.score,0)/have:0;
+      const ok=have>=r.lastN&&avg>=r.minAvg;
+      items.push({ok,progress:Math.min(1,have/r.lastN*0.5+avg/100*0.5),
+        label:'میانگین نمره عملکرد حداقل '+fa(r.minAvg)+' در '+fa(r.lastN)+' ارزیابی اخیر',
+        detail:have<r.lastN?'تعداد ارزیابی‌های ثبت‌شده: '+fa(have)+' از '+fa(r.lastN):'میانگین '+fa(r.lastN)+' ارزیابی اخیر: '+fa(Math.round(avg)),
+        action:ok?'برقرار است':(have<r.lastN?'تکمیل دوره‌های ارزیابی بعدی':'بهبود نمره عملکرد تا حداقل '+fa(r.minAvg))});
+    }else if(r.type==='education'){
+      const rank={diploma:1,associate:2,bachelor:3,master:4};
+      const lbl={diploma:'دیپلم',associate:'کاردانی',bachelor:'کارشناسی',master:'کارشناسی ارشد'};
+      const ok=rank[emp.education]>=rank[r.min];
+      items.push({ok,progress:ok?1:rank[emp.education]/rank[r.min]*0.9,
+        label:'حداقل مدرک تحصیلی: '+lbl[r.min],
+        detail:'مدرک فعلی: '+lbl[emp.education],
+        action:ok?'برقرار است':'ارائه و ثبت مدرک تحصیلی بالاتر'});
+    }else if(r.type==='competency'){
+      items.push({ok:!!emp.competency,progress:emp.competency?1:0,
+        label:'تایید کمیته ارزیابی شایستگی',
+        detail:emp.competency?'تایید شده':'در انتظار ارزیابی کمیته',
+        action:emp.competency?'برقرار است':'ارجاع به کمیته ارزیابی شایستگی'});
+    }else if(r.type==='discipline'){
+      items.push({ok:!!emp.discipline,progress:emp.discipline?1:0,
+        label:'عدم وجود پرونده انضباطی',
+        detail:emp.discipline?'بدون سابقه تخلف':'وجود پرونده انضباطی',
+        action:emp.discipline?'برقرار است':'رفع مورد انضباطی'});
+    }
+  });
+  const overall=Math.round(items.reduce((a,b)=>a+b.progress,0)/items.length*100);
+  return {items,overall,eligible:items.every(i=>i.ok)};
+}
+const nextRules=emp=>DB_DATA.rules.filter(r=>r.from===emp.currentJobId);
+const pendingReqOf=emp=>DB_DATA.requests.find(q=>q.empId===emp.id&&q.status==='pending');
+
+/* =========================================================
+   ۴) رندر نماهایش
+========================================================= */
+function renderHeader(){
+  const e=curEmp(), j=jobById(e.currentJobId);
+  el('userChip').innerHTML='<div class="avatar">'+initials(e.name)+'</div><div>'+e.name+'<small>'+j.title+'</small></div>';
+}
+function reqItemHTML(it){
+  return '<div class="req-item '+(it.ok?'ok':'pend')+'">'+
+    '<div class="req-ic">'+(it.ok?'✓':'!')+'</div><div style="flex:1"><b>'+it.label+'</b>'+
+    '<div class="det">'+it.detail+' — '+it.action+'</div>'+
+    '<div class="bar"><i style="width:'+(it.progress*100)+'%"></i></div></div></div>';
+}
+function renderDashboard(){
+  const e=curEmp(), j=jobById(e.currentJobId), f=famById(j.familyId), g=gradeById(j.gradeId);
+  const rules=nextRules(e), pr=pendingReqOf(e);
+  const tS=diffYMD(e.hireDate), jS=diffYMD(e.jobStartDate);
+  const avgAll=e.performance.length?Math.round(e.performance.reduce((a,b)=>a+b.score,0)/e.performance.length):0;
+  let hero;
+  if(rules.length){
+    const ev=evalRule(e,rules[0]);
+    hero='<div class="ring '+(ev.overall>=100?'full':'')+'" style="--p:'+ev.overall+'"><span>'+fa(ev.overall)+'٪</span>'+
+      '<small>آمادگی برای «'+jobById(rules[0].to).title+'»</small></div>';
+  }else{
+    hero='<div style="max-width:200px;text-align:center;color:var(--muted);font-size:13px">انتهای مسیر تعریف‌شده در این نسخه</div>';
+  }
+  let steps='';
+  if(!rules.length){
+    steps='<div class="card"><p>در حال حاضر گام بعدی برای شغل شما تعریف نشده است. با واحد توسعه منابع انسانی تماس بگیرید.</p></div>';
+  }else{
+    steps=rules.map(r=>{
+      const ev=evalRule(e,r), t=jobById(r.to), tg=gradeById(t.gradeId);
+      let action;
+      if(pr&&pr.to===r.to) action='<span class="chip amber">درخواست ارتقا در انتظار بررسی کمیته — '+fmtDate(pr.date)+'</span>';
+      else if(ev.eligible) action='<button class="btn primary" onclick="submitPromotionRequest(\''+r.id+'\')">ثبت درخواست ارتقا</button>';
+      else action='<span class="chip gray">تکمیل شرایط: '+fa(ev.overall)+'٪</span>';
+      return '<div class="card"><div class="step-head"><h3>گام بعدی: '+t.title+'</h3>'+
+        '<span class="chip teal">'+g.title.replace('گرید','').trim()+' ← '+tg.title.replace('گرید','').trim()+'</span>'+
+        '<span class="chip">'+r.note+'</span></div>'+
+        '<div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap">'+
+        '<div class="ring '+(ev.overall>=100?'full':'')+'" style="--p:'+ev.overall+';width:96px;height:96px"><span style="font-size:17px">'+fa(ev.overall)+'٪</span></div>'+
+        '<div style="flex:1;min-width:260px">'+ev.items.map(reqItemHTML).join('')+'</div></div>'+
+        '<div style="margin-top:12px">'+action+'</div></div>';
+    }).join('');
+  }
+  el('view-dashboard').innerHTML=
+    '<div class="card hero"><div class="hero-top">'+
+    '<div class="avatar-lg">'+initials(e.name)+'</div>'+
+    '<div style="flex:1"><h1>'+e.name+' <span class="chip gray">کد پرسنلی '+fa(e.code)+'</span></h1>'+
+    '<div class="sub">'+DB_DATA.settings.orgName+' — '+j.title+'</div>'+
+    '<div class="chips"><span class="chip teal">خانواده شغلی: '+f.title+'</span>'+
+    '<span class="chip">'+g.title+'</span><span class="chip">'+g.group+'</span>'+
+    '<span class="chip green">ضریب حقوق: '+fa(g.factor.toFixed(2))+'</span></div></div>'+hero+'</div>'+
+    '<div class="stats">'+
+    '<div class="stat"><b>'+fmtDur(tS)+'</b><span>سابقه کل (از '+fmtDate(e.hireDate)+')</span></div>'+
+    '<div class="stat"><b>'+fmtDur(jS)+'</b><span>سابقه در شغل فعلی</span></div>'+
+    '<div class="stat"><b>'+fa(e.courses.length)+' از '+fa(DB_DATA.courses.length)+'</b><span>دوره‌های گذرانده</span></div>'+
+    '<div class="stat"><b>'+fa(avgAll)+'</b><span>میانگین نمرات عملکردی</span></div>'+
+    '<div class="stat"><b>'+money(salaryOf(j.id))+'</b><span>حقوق پایه تقریبی (فرضی)</span></div>'+
+    '</div></div>'+
+    '<div class="sec-title">گام بعدی مسیر شما</div>'+steps+
+    '<div class="hint">فرآیند: ثبت درخواست شما ← بررسی توسط کمیته ارزیابی شایستگی ← تایید و صدور حکم ارتقا (در این نسخه نمایشی، تایید از «پنل مدیریت» انجام می‌شود).</div>';
+}
+function computeRings(emp){
+  const rings=[];
+  if(emp.pastJobs.length) rings.push({title:'مسیر طی‌شده',nodes:emp.pastJobs.map(id=>({id,state:'done'}))});
+  rings.push({title:'موقعیت فعلی',nodes:[{id:emp.currentJobId,state:'current'}]});
+  const visited=new Set([emp.currentJobId,...emp.pastJobs]);
+  let frontier=[emp.currentJobId], step=1;
+  while(frontier.length){
+    const next=[];
+    frontier.forEach(f=>DB_DATA.rules.filter(r=>r.from===f&&!visited.has(r.to))
+      .forEach(r=>{if(!next.some(n=>n.id===r.to))next.push({id:r.to,state:'locked',note:r.note})}));
+    if(!next.length)break;
+    next.forEach(n=>visited.add(n.id));
+    rings.push({title:step===1?'گام بعدی':'افق +'+fa(step),nodes:next});
+    frontier=next.map(n=>n.id); step++;
+    if(step>6)break;
+  }
+  return rings;
+}
+function renderMap(){
+  const e=curEmp(), rings=computeRings(e);
+  const html=rings.map(rg=>
+    '<div class="ring-title">'+rg.title+'</div><div class="map-nodes">'+
+    rg.nodes.map(n=>{
+      const j=jobById(n.id), g=gradeById(j.gradeId);
+      return '<div class="node '+n.state+'" onclick="openStepDetail(\''+n.id+'\')">'+
+        '<b>'+j.title+'</b><div style="font-size:12px;color:var(--muted)">'+famById(j.familyId).title+'</div>'+
+        '<div class="meta"><span class="chip teal">'+g.title+'</span>'+
+        (n.note?'<span class="chip">'+n.note+'</span>':'')+
+        (n.state==='done'?'<span class="chip green">✓ طی شده</span>':'')+
+        (n.state==='current'?'<span class="chip green">موقعیت فعلی شما</span>':'')+
+        (n.state==='locked'?'<span class="chip gray">🔒 برای مشاهده شرایط کلیک کنید</span>':'')+
+        '</div></div>';
+    }).join('')+'</div>').join('');
+  el('view-map').innerHTML='<div class="card"><h2 style="font-size:18px;margin-bottom:6px">نقشه مسیر شغلی شما — خانواده «'+famById(jobById(e.currentJobId).familyId).title+'»</h2>'+
+    '<div class="legend"><span><i style="background:var(--ok)"></i>طی‌شده</span><span><i style="background:var(--primary-2)"></i>فعلی</span><span><i style="background:#fff;border:2px dashed var(--lock);width:8px;height:8px"></i>در انتظار</span></div>'+
+    html+'</div>';
+}
+function bfsPath(from,to){
+  const parents={}; const q=[from]; const seen=new Set([from]);
+  while(q.length){
+    const cur=q.shift();
+    for(const r of DB_DATA.rules.filter(r=>r.from===cur)){
+      if(seen.has(r.to))continue;
+      parents[r.to]=cur; seen.add(r.to);
+      if(r.to===to){const path=[to]; let p=to; while(parents[p]){p=parents[p]; path.unshift(p);} return path;}
+      q.push(r.to);
+    }
+  }
+  return null;
+}
+function openStepDetail(jobId){
+  const e=curEmp(), j=jobById(jobId), g=gradeById(j.gradeId);
+  let html='<button class="modal-x" onclick="closeModal()">✕</button>'+
+    '<h2 style="margin-bottom:4px">'+j.title+'</h2>'+
+    '<div class="chips" style="margin-bottom:14px"><span class="chip teal">'+g.title+'</span>'+
+    '<span class="chip">'+g.group+'</span><span class="chip green">ضریب '+fa(g.factor.toFixed(2))+' — '+money(salaryOf(jobId))+'</span></div>'+
+    '<p style="color:var(--muted);font-size:13px;margin-bottom:14px">'+j.desc+'</p>';
+  if(jobId===e.currentJobId){ html+='<div class="chip green">شما هم‌اکنون در این پست هستید.</div>'; }
+  else{
+    const rule=DB_DATA.rules.find(r=>r.from===e.currentJobId&&r.to===jobId);
+    if(rule){
+      const ev=evalRule(e,rule);
+      html+='<div class="sec-title" style="margin-top:4px">شرایط ارتقا به این پست — '+r2fa(ev.overall)+'٪ آماده</div>'+
+        ev.items.map(reqItemHTML).join('');
+      const pr=pendingReqOf(e);
+      if(ev.eligible&&!pr) html+='<button class="btn primary" onclick="submitPromotionRequest(\''+rule.id+'\');closeModal()">ثبت درخواست ارتقا</button>';
+      else if(pr&&pr.to===jobId) html+='<span class="chip amber">درخواست شما در انتظار بررسی است</span>';
+    }else{
+      const path=bfsPath(e.currentJobId,jobId);
+      if(path){
+        html+='<div class="hint">برای رسیدن به این پست ابتدا باید این گام‌ها را طی کنید:</div><ol style="padding:14px 22px;font-size:14px">'+
+          path.map(p=>'<li>'+jobById(p).title+'</li>').join('')+'</ol>';
+        const lastRule=DB_DATA.rules.find(r=>r.from===path[path.length-2]&&r.to===jobId);
+        if(lastRule) html+='<div class="sec-title">شرایط گام نهایی (پیش‌نمایش)</div>'+
+          lastRule.reqs.map(r=>reqLabelOf(r)).map(t=>'<div class="req-item pend"><div class="req-ic">•</div><div><b>'+t+'</b></div></div>').join('');
+      }else html+='<div class="hint">مسیر مشخصی از موقعیت فعلی شما به این شغل تعریف نشده است.</div>';
+    }
+  }
+  openModal(html);
+}
+function r2fa(n){return fa(n)}
+function reqLabelOf(r){
+  const lbl={diploma:'دیپلم',associate:'کاردانی',bachelor:'کارشناسی',master:'کارشناسی ارشد'};
+  switch(r.type){
+    case 'seniority':return 'حداقل '+fa(r.years)+' سال سابقه در شغل';
+    case 'courses':return 'دوره‌های الزامی: '+r.courseIds.map(cname).join('، ');
+    case 'performance':return 'میانگین عملکرد حداقل '+fa(r.minAvg)+' در '+fa(r.lastN)+' ارزیابی اخیر';
+    case 'education':return 'حداقل مدرک: '+lbl[r.min];
+    case 'competency':return 'تایید کمیته ارزیابی شایستگی';
+    case 'discipline':return 'عدم وجود پرونده انضباطی';
+  }
+  return '';
+}
+function renderCourses(){
+  const e=curEmp();
+  const cards=DB_DATA.courses.map(c=>{
+    const done=e.courses.find(x=>x.courseId===c.id);
+    const usedBy=DB_DATA.rules.filter(r=>r.courseId||r.reqs&&r.reqs.some(q=>q.courseIds&&q.courseIds.includes(c.id)))
+      .map(r=>jobById(r.from).title+' ← '+jobById(r.to).title);
+    return '<div class="card"><div class="step-head"><h3 style="font-size:15px">'+c.title+'</h3>'+
+      '<span class="chip teal">'+fa(c.hours)+' ساعت</span><span class="chip">'+c.cat+'</span></div>'+
+      '<p style="font-size:13px;color:var(--muted)">'+c.desc+'</p>'+
+      (usedBy.length?'<p style="font-size:11px;color:var(--muted);margin-top:6px">الزامی در مسیر: '+usedBy.join(' | ')+'</p>':'')+
+      '<div style="margin-top:10px">'+(done?
+        '<span class="chip green">✓ گذرانده — '+fmtDate(done.date)+'</span>':
+        '<button class="btn ghost sm" onclick="markCourseDone(\''+c.id+'\')">ثبت گذراندن این دوره</button>')+
+      '</div></div>';
+  }).join('');
+  el('view-courses').innerHTML='<div class="sec-title">کاتالوگ دوره‌های آموزشی ('+fa(e.courses.length)+' از '+fa(DB_DATA.courses.length)+' گذرانده شده)</div>'+cards;
+}
+function renderLibrary(){
+  const gRows=DB_DATA.grades.map(g=>'<tr><td>'+fa(g.rank)+'</td><td><b>'+g.title+'</b></td><td>'+g.group+'</td>'+
+    '<td>'+fa(g.factor.toFixed(2))+'</td><td>'+money(Math.round(DB_DATA.settings.baseSalary*g.factor))+'</td></tr>').join('');
+  const fams=DB_DATA.families.map(f=>{
+    const jobs=DB_DATA.jobs.filter(j=>j.familyId===f.id);
+    const rows=jobs.map(j=>{
+      const nxt=DB_DATA.rules.filter(r=>r.from===j.id).map(r=>jobById(r.to).title).join('، ');
+      return '<tr><td><b>'+j.title+'</b></td><td>'+gradeById(j.gradeId).title+'</td><td>'+fa(gradeById(j.gradeId).rank)+'</td>'+
+        '<td>'+(nxt||'—')+'</td></tr>';
+    }).join('');
+    return '<details class="family" '+(f.id==='F1'?'open':'')+'><summary>'+f.title+' <span class="chip gray">'+fa(jobs.length)+' شغل</span></summary>'+
+      '<div style="padding:12px 16px"><p style="font-size:12px;color:var(--muted);margin-bottom:8px">'+f.desc+'</p>'+
+      '<table><thead><tr><th>شغل / پست</th><th>گرید</th><th>رتبه</th><th>گام بعدی در مسیر</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>';
+  }).join('');
+  el('view-library').innerHTML=
+    '<div class="sec-title">سیستم سطح‌بندی و گریدینگ شغلی (فرضی)</div>'+
+    '<div class="card"><table><thead><tr><th>رتبه</th><th>عنوان گرید</th><th>گروه شغلی</th><th>ضریب حقوق</th><th>حقوق پایه تقریبی</th></tr></thead><tbody>'+gRows+'</tbody></table></div>'+
+    '<div class="sec-title">خانواده‌های شغلی و شغل‌ها</div>'+fams;
+}
+function renderHistory(){
+  const e=curEmp();
+  const items=[...e.history].sort((a,b)=>b.date.localeCompare(a.date));
+  const html=items.map(h=>'<div class="tl-item '+h.kind+'"><b>'+(h.kind==='promo'?'🏆 ':h.kind==='course'?'🎓 ':h.kind==='perf'?'📊 ':'📌 ')+h.text+'</b>'+
+    '<div class="d">'+fmtDate(h.date)+'</div></div>').join('');
+  el('view-history').innerHTML='<div class="sec-title">سوابق شغلی و رشد شما</div><div class="tl">'+html+'</div>';
+}
+
+/* =========================================================
+   ۵) پنل مدیریت (دمو)
+========================================================= */
+function renderAdmin(){
+  if(!adminSel||!DB_DATA.employees.find(x=>x.id===adminSel)) adminSel=DB_DATA.employees[0].id;
+  const emp=DB_DATA.employees.find(x=>x.id===adminSel), job=jobById(emp.currentJobId);
+  const empRows=DB_DATA.employees.map(x=>{
+    const jr=jobById(x.currentJobId); const rules=nextRules(x);
+    let st='<span class="chip gray">—</span>';
+    if(rules.length){const ev=evalRule(x,rules[0]); st=ev.eligible?'<span class="chip green">واجد شرایط</span>':'<span class="chip amber">'+fa(ev.overall)+'٪</span>';}
+    return '<tr onclick="adminSelectEmployee(\''+x.id+'\')" style="cursor:pointer'+(x.id===adminSel?';background:#ecfeff':'')+'">'+
+      '<td><b>'+x.name+'</b></td><td>'+fa(x.code)+'</td><td>'+jr.title+'</td><td>'+gradeById(jr.gradeId).title.replace('گرید','').trim()+'</td>'+
+      '<td>'+fmtDur(diffYMD(x.hireDate))+'</td><td>'+st+'</td></tr>';
+  }).join('');
+  const reqRows=DB_DATA.requests.slice().reverse().map(q=>{
+    const em=DB_DATA.employees.find(x=>x.id===q.empId);
+    const sc=q.status==='pending'?'<span class="chip amber">در انتظار</span>':q.status==='approved'?'<span class="chip green">تایید شده</span>':'<span class="chip rose">رد شده</span>';
+    return '<tr><td>'+em.name+'</td><td>'+jobById(q.from).title+' ← '+jobById(q.to).title+'</td><td>'+fmtDate(q.date)+'</td><td>'+sc+'</td>'+
+      '<td>'+(q.status==='pending'?'<button class="btn green sm" onclick="approveRequest(\''+q.id+'\')">تایید و ارتقا</button> '+
+      '<button class="btn danger sm" onclick="rejectRequest(\''+q.id+'\')">رد</button>':'—')+'</td></tr>';
+  }).join('')||'<tr><td colspan="5">درخواستی وجود ندارد.</td></tr>';
+  const perfRows=emp.performance.map((p,i)=>'<tr><td>'+p.label+'</td><td><b>'+fa(p.score)+'</b></td><td>'+fmtDate(p.date)+'</td>'+
+    '<td><button class="btn danger sm" onclick="adminDelPerf('+i+')">حذف</button></td></tr>').join('');
+  const courseChips=emp.courses.map((c,i)=>'<span class="chip teal">'+cname(c.courseId)+' <b style="cursor:pointer" onclick="adminDelCourse('+i+')">✕</b></span>').join('')||'<span class="chip gray">موردی ثبت نشده</span>';
+  const notDone=DB_DATA.courses.filter(c=>!emp.courses.some(x=>x.courseId===c.id))
+    .map(c=>'<option value="'+c.id+'">'+c.title+'</option>').join('');
+  const forceOpts=nextRules(emp).map(r=>'<option value="'+r.to+'">'+jobById(r.to).title+' (فراتر از شرایط)</option>').join('');
+  el('view-admin').innerHTML=
+    '<div class="sec-title">ابزار داده</div>'+
+    '<div class="card"><div class="frow">'+
+    '<button class="btn ghost sm" onclick="exportDB()">⬇ خروجی JSON</button>'+
+    '<label class="btn ghost sm" style="cursor:pointer">⬆ ورود JSON<input type="file" accept=".json" style="display:none" onchange="importDBFile(this)"></label>'+
+    '<button class="btn danger sm" onclick="resetDB()">↺ بازنشانی به داده نمونه</button></div></div>'+
+    '<div class="sec-title">درخواست‌های ارتقا</div>'+
+    '<div class="card"><table><thead><tr><th>کارمند</th><th>مسیر</th><th>تاریخ</th><th>وضعیت</th><th>اقدام</th></tr></thead><tbody>'+reqRows+'</tbody></table></div>'+
+    '<div class="sec-title">کارکنان</div>'+
+    '<div class="card"><table><thead><tr><th>نام</th><th>کد</th><th>شغل</th><th>گرید</th><th>سابقه</th><th>گام بعدی</th></tr></thead><tbody>'+empRows+'</tbody></table></div>'+
+    '<div class="sec-title">ویرایش: '+emp.name+'</div>'+
+    '<div class="card">'+
+    '<div class="grid2">'+
+    '<div class="frow"><label>نام</label><input id="a_name" value="'+emp.name+'"></div>'+
+    '<div class="frow"><label>شغل فعلی</label><input value="'+job.title+'" disabled></div>'+
+    '<div class="frow"><label>تاریخ استخدام</label><input type="date" id="a_hire" value="'+emp.hireDate+'"></div>'+
+    '<div class="frow"><label>شروع شغل فعلی</label><input type="date" id="a_jobstart" value="'+emp.jobStartDate+'"></div>'+
+    '<div class="frow"><label>مدرک تحصیلی</label><select id="a_edu">'+
+      [['diploma','دیپلم'],['associate','کاردانی'],['bachelor','کارشناسی'],['master','کارشناسی ارشد']].map(o=>'<option value="'+o[0]+'" '+(emp.education===o[0]?'selected':'')+'>'+o[1]+'</option>').join('')+
+    '</select></div>'+
+    '<div class="frow"><label>تایید کمیته</label><input type="checkbox" id="a_comp" '+(emp.competency?'checked':'')+'></div>'+
+    '<div class="frow"><label>بدون پرونده انضباطی</label><input type="checkbox" id="a_disc" '+(emp.discipline?'checked':'')+'></div>'+
+    '</div>'+
+    '<button class="btn primary sm" onclick="adminSaveEmployee()">ذخیره اطلاعات</button>'+
+    '<div class="sec-title" style="margin-top:18px">نمرات عملکردی</div>'+
+    '<table><thead><tr><th>دوره ارزیابی</th><th>نمره</th><th>تاریخ</th><th></th></tr></thead><tbody>'+perfRows+'</tbody></table>'+
+    '<div class="frow" style="margin-top:10px"><input id="a_pl" placeholder="عنوان دوره ارزیابی، مثلاً: ارزیابی ۱۴۰۴ — نیم‌سال اول" style="flex:1;min-width:220px">'+
+    '<input id="a_ps" type="number" min="0" max="100" placeholder="نمره" style="width:90px">'+
+    '<button class="btn ghost sm" onclick="adminAddPerf()">افزودن</button></div>'+
+    '<div class="sec-title" style="margin-top:18px">دوره‌های گذرانده</div><div class="chips">'+courseChips+'</div>'+
+    '<div class="frow" style="margin-top:10px"><select id="a_cs">'+notDone+'</select>'+
+    '<button class="btn ghost sm" onclick="adminAddCourse()">ثبت گذراندن دوره</button></div>'+
+    '<div class="sec-title" style="margin-top:18px">اقدام مستقیم</div>'+
+    '<div class="frow"><select id="a_fj">'+(forceOpts||'<option value="">گام بعدی تعریف نشده</option>')+'</select>'+
+    '<button class="btn primary sm" onclick="adminForcePromote()" '+(forceOpts?'':'disabled')+'>ارتقای مستقیم (بدون شرط)</button></div>'+
+    '</div>';
+}
+
+/* =========================================================
+   ۶) اکشن‌ها
+========================================================= */
+function toast(msg,type){
+  const d=document.createElement('div'); d.className='toast '+(type||'ok'); d.textContent=msg;
+  el('toasts').appendChild(d); setTimeout(()=>d.remove(),3800);
+}
+function openModal(html){el('modalBody').innerHTML=html; el('modal').classList.add('show')}
+function closeModal(){el('modal').classList.remove('show')}
+function confetti(){
+  const colors=['#0ea5a4','#10b981','#f59e0b','#6366f1','#e11d48','#0e7490'];
+  for(let i=0;i<44;i++){
+    const c=document.createElement('div'); c.className='confetti';
+    c.style.left=Math.random()*100+'vw'; c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(2.2+Math.random()*1.4)+'s'; c.style.animationDelay=(Math.random()*.5)+'s';
+    document.body.appendChild(c); setTimeout(()=>c.remove(),4200);
+  }
+}
+function doPromotion(empId,toJobId,reqId){
+  const emp=DB_DATA.employees.find(x=>x.id===empId), old=jobById(emp.currentJobId), nj=jobById(toJobId);
+  emp.pastJobs.push(emp.currentJobId);
+  emp.currentJobId=toJobId; emp.jobStartDate=nowISO();
+  emp.history.push({date:nowISO(),kind:'promo',text:'ارتقا از «'+old.title+'» به «'+nj.title+'» — '+gradeById(nj.gradeId).title});
+  if(reqId){const rq=DB_DATA.requests.find(q=>q.id===reqId); if(rq)rq.status='approved';}
+  saveDB(); confetti();
+  const next=DB_DATA.rules.find(r=>r.from===toJobId);
+  openModal('<div style="text-align:center;padding:10px"><div style="font-size:52px">🎉</div>'+h2+'تبریک! حکم ارتقا صادر شد</h2><p style="color:var(--muted);margin:10px 0">'+emp.name+' به «'+nj.title+'» ارتقا یافت.</p>'+
+    '<div class="chips" style="justify-content:center;margin-bottom:16px"><span class="chip teal">'+gradeById(nj.gradeId).title+'</span>'+
+    '<span class="chip green">ضریب '+fa(gradeById(nj.gradeId).factor.toFixed(2))+'</span>'+
+    '<span class="chip">'+money(salaryOf(toJobId))+'</span></div>'+
+    (next?'<p style="font-size:13px">گام بعدی مسیر شما: <b>'+jobById(next.to).title+'</b> — شرایط را در داشبورد ببینید.</p>':'<p>شما به انتهای مسیر تعریف‌شده رسیده‌اید!</p>')+
+    '<div style="margin-top:14px"><button class="btn primary" onclick="closeModal();switchView(\'map\')">مشاهده نقشه مسیر</button> '+
+    '<button class="btn ghost" onclick="closeModal()">بستن</button></div></div>');
+  renderApp();
+}
+function submitPromotionRequest(ruleId){
+  const e=curEmp(); const rule=DB_DATA.rules.find(r=>r.id===ruleId);
+  if(pendingReqOf(e)){toast('شما یک درخواست در انتظار بررسی دارید.','err');return;}
+  DB_DATA.requests.push({id:uid(),empId:e.id,from:rule.from,to:rule.to,date:nowISO(),status:'pending'});
+  e.history.push({date:nowISO(),kind:'job',text:'ثبت درخواست ارتقا به «'+jobById(rule.to).title+'»'});
+  saveDB(); toast('درخواست ارتقای شما برای کمیته ارزیابی ثبت شد.'); renderApp();
+}
+function approveRequest(id){const q=DB_DATA.requests.find(x=>x.id===id); if(q)doPromotion(q.empId,q.to,id);}
+function rejectRequest(id){
+  const q=DB_DATA.requests.find(x=>x.id===id); if(q)q.status='rejected';
+  saveDB(); toast('درخواست رد شد.','err'); renderApp();
+}
+function markCourseDone(cid){
+  const e=curEmp();
+  if(e.courses.some(x=>x.courseId===cid))return;
+  e.courses.push({courseId:cid,date:nowISO()});
+  e.history.push({date:nowISO(),kind:'course',text:'گذراندن دوره «'+cname(cid)+'» ('+fa(courseById(cid).hours)+' ساعت)'});
+  saveDB(); toast('دوره «'+cname(cid)+'» برای شما ثبت شد.'); renderApp();
+}
+/* ---------- Admin actions ---------- */
+function adminSelectEmployee(id){adminSel=id; renderAdmin();}
+function adminSaveEmployee(){
+  const e=DB_DATA.employees.find(x=>x.id===adminSel);
+  e.name=el('a_name').value.trim()||e.name;
+  e.hireDate=el('a_hire').value; e.jobStartDate=el('a_jobstart').value;
+  e.education=el('a_edu').value; e.competency=el('a_comp').checked; e.discipline=el('a_disc').checked;
+  saveDB(); toast('اطلاعات ذخیره شد.'); renderApp();
+}
+function adminAddPerf(){
+  const e=DB_DATA.employees.find(x=>x.id===adminSel);
+  const lbl=el('a_pl').value.trim(), sc=parseInt(el('a_ps').value);
+  if(!lbl||isNaN(sc)){toast('عنوان و نمره را وارد کنید.','err');return;}
+  e.performance.push({id:uid(),label:lbl,score:sc,date:nowISO()});
+  e.history.push({date:nowISO(),kind:'perf',text:'نمره ارزیابی «'+lbl+'»: '+fa(sc)});
+  saveDB(); toast('نمره عملکرد ثبت شد.'); renderApp();
+}
+function adminDelPerf(i){
+  const e=DB_DATA.employees.find(x=>x.id===adminSel);
+  e.performance.splice(i,1); saveDB(); renderAdmin();
+}
+function adminAddCourse(){
+  const e=DB_DATA.employees.find(x=>x.id===adminSel);
+  const cid=el('a_cs').value; if(!cid)return;
+  e.courses.push({courseId:cid,date:nowISO()});
+  e.history.push({date:nowISO(),kind:'course',text:'گذراندن دوره «'+cname(cid)+'»'});
+  saveDB(); toast('دوره ثبت شد.'); renderApp();
+}
+function adminDelCourse(i){
+  const e=DB_DATA.employees.find(x=>x.id===adminSel);
+  e.courses.splice(i,1); saveDB(); renderAdmin();
+}
+function adminForcePromote(){
+  const to=el('a_fj').value; if(!to)return;
+  doPromotion(adminSel,to);
+}
+function exportDB(){
+  const blob=new Blob([JSON.stringify(DB_DATA,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='career-db.json'; a.click();
+}
+function importDBFile(input){
+  const f=input.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result); if(!d.employees)throw 0; DB_DATA=d; saveDB(); toast('داده‌ها بازیابی شد.'); renderApp();}catch(e){toast('فایل نامعتبر است.','err')}};
+  r.readAsText(f);
+}
+function resetDB(){
+  if(!confirm('همه داده‌ها به حالت اولیه (نمونه) بازمی‌گردند. مطمئنید؟'))return;
+  DB_DATA=seedData(); saveDB(); currentUser='E1';
+  try{localStorage.setItem(USER_KEY,currentUser)}catch(e){}
+  toast('بانک داده بازنشانی شد.'); renderApp();
+}
+function openUserModal(){
+  openModal('<button class="modal-x" onclick="closeModal()">✕</button><h2>تغییر کاربر (ورود نمایشی)</h2>'+
+    '<p style="font-size:13px;color:var(--muted);margin-bottom:12px">در نسخه واقعی این بخش با احراز هویت سازمانی جایگزین می‌شود.</p>'+
+    DB_DATA.employees.map(e=>{const j=jobById(e.currentJobId);
+      return '<label class="req-item" style="cursor:pointer"><input type="radio" name="u" value="'+e.id+'" '+(e.id===currentUser?'checked':'')+'>'+
+      '<div><b>'+e.name+'</b><div class="det">'+j.title+' — '+gradeById(j.gradeId).title+'</div></div></label>';}).join('')+
+    '<button class="btn primary" onclick="applyUserSwitch()">ورود با این کاربر</button>');
+}
+function applyUserSwitch(){
+  const r=document.querySelector('input[name="u"]:checked'); if(!r)return;
+  currentUser=r.value; try{localStorage.setItem(USER_KEY,currentUser)}catch(e){}
+  closeModal(); toast('خوش آمدید، '+curEmp().name+'!'); renderApp();
+}
+
+/* =========================================================
+   ۷) ناوبری و راه‌اندازی
+========================================================= */
+function switchView(v){
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active',s.id==='view-'+v));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.v===v));
+  ({dashboard:renderDashboard,map:renderMap,courses:renderCourses,library:renderLibrary,history:renderHistory,admin:renderAdmin})[v]();
+  window.scrollTo(0,0);
+}
+function renderApp(){renderHeader(); switchView(document.querySelector('.nav-btn.active').dataset.v);}
+(function init(){
+  DB_DATA=loadDB();
+  try{currentUser=localStorage.getItem(USER_KEY)}catch(e){}
+  if(!DB_DATA.employees.find(e=>e.id===currentUser))currentUser=DB_DATA.employees[0].id;
+  document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.v)));
+  renderApp();
+})();
+</script>
+</body>
+</html>
